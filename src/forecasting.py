@@ -152,7 +152,7 @@ MODEL_REGISTRY: dict[str, Callable[[np.ndarray, int], np.ndarray]] = {
 }
 
 MODEL_LABELS_FR: dict[str, str] = {
-    "Seasonal_Naive": "Naïf saisonnier (S-1)",
-    "Moving_Average_4W": "Moyenne mobile 4 semaines (MM-4S)",
-    "Holt_Winters_Weekly": "Holt-Winters additif (saison = 7j)",
+    "Seasonal_Naive": "Dernière semaine",
+    "Moving_Average_4W": "Moyenne mobile 4 semaines",
+    "Holt_Winters_Weekly": "Holt-Winters",
 }

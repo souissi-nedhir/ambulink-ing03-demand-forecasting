@@ -1,4 +1,4 @@
-"""Matplotlib visualizations for EDA, W05-W13 backtesting, and W14 forecasts."""
+"""Matplotlib visualizations for EDA, hourly distribution, backtest, and W14 forecast."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from src.config import (
     FIG_BACKTEST,
     FIG_EDA_WEEKDAY,
     FIG_FORECAST_W14,
+    FIG_HOURLY,
     ZONES,
 )
 from src.forecasting import MODEL_LABELS_FR
@@ -57,7 +58,7 @@ def plot_eda_weekday_profile(
     weekday_profile_df: pd.DataFrame,
     output_path: Path = FIG_EDA_WEEKDAY,
 ) -> Path:
-    """Plot average daily missions by weekday and normalized seasonality heatmap."""
+    """Plot average daily missions by weekday and relative weekday ratio."""
     _apply_style()
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -84,11 +85,10 @@ def plot_eda_weekday_profile(
     ax1.set_xticklabels(weekdays_short)
     ax1.set_ylabel("Missions moyennes par jour")
     ax1.set_xlabel("Jour de la semaine")
-    ax1.set_title("A. Volume journalier moyen par jour et par zone (W01–W13)")
+    ax1.set_title("A. Moyenne journalière par jour et par zone (W01–W13)")
     ax1.set_ylim(bottom=0)
     ax1.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.9)
 
-    # Panel B: Normalized weekday index (day mean / zone overall daily mean)
     pivot = (
         weekday_profile_df.pivot(
             index="zone", columns="weekday_num", values="mean_missions"
@@ -104,7 +104,7 @@ def plot_eda_weekday_profile(
     ax2.set_yticks(np.arange(len(ZONES)))
     ax2.set_yticklabels(list(ZONES))
     ax2.set_xlabel("Jour de la semaine")
-    ax2.set_title("B. Indice saisonnier relatif (1.00 = moyenne de la zone)")
+    ax2.set_title("B. Écart relatif par jour (1.00 = moyenne de la zone)")
 
     for i in range(len(ZONES)):
         for j in range(7):
@@ -122,10 +122,10 @@ def plot_eda_weekday_profile(
             )
 
     cbar = fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.04)
-    cbar.set_label("Ratio vs moyenne de la zone", fontsize=9)
+    cbar.set_label("Ratio par rapport à la moyenne", fontsize=9)
 
     fig.suptitle(
-        "Analyse exploratoire — Profils hebdomadaires synthétiques (91 jours : 31 août – 29 nov. 2026)",
+        "Analyse exploratoire — Missions par jour de la semaine (31 août – 29 nov. 2026)",
         fontsize=13,
         fontweight="bold",
         y=0.99,
@@ -136,21 +136,75 @@ def plot_eda_weekday_profile(
     return output_path
 
 
+def plot_hourly_histogram(
+    hourly_df: pd.DataFrame,
+    output_path: Path = FIG_HOURLY,
+) -> Path:
+    """Plot histogram of total missions by hour of day (00h..23h, all zones)."""
+    _apply_style()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    ordered = hourly_df.sort_values("hour").reset_index(drop=True)
+    hours = ordered["hour"].to_numpy(dtype=int)
+    counts = ordered["missions"].to_numpy(dtype=int)
+
+    fig, ax = plt.subplots(figsize=(10.5, 3.8))
+    bar_colors = [
+        "#1b4f72" if 8 <= h <= 19 else "#94a3b8" for h in hours
+    ]
+    bars = ax.bar(hours, counts, width=0.74, color=bar_colors, edgecolor="white")
+
+    for b in bars:
+        hv = int(round(b.get_height()))
+        ax.text(
+            b.get_x() + b.get_width() / 2,
+            hv + 6,
+            f"{hv}",
+            ha="center",
+            va="bottom",
+            fontsize=7.8,
+            color="#1e293b",
+        )
+
+    ax.set_xticks(hours)
+    ax.set_xticklabels([f"{h:02d}h" for h in hours], fontsize=8.5)
+    ax.set_xlim(-0.7, 23.7)
+    ax.set_ylim(0, float(counts.max()) * 1.32)
+    ax.set_xlabel("Heure de la journée")
+    ax.set_ylabel("Nombre total de missions (91 jours)")
+    ax.set_title(
+        "Répartition horaire des 4 995 missions fictives (toutes zones confondues)"
+    )
+
+    from matplotlib.patches import Patch
+
+    legend_handles = [
+        Patch(facecolor="#1b4f72", label="Journée 08h–19h (73,4 % des missions)"),
+        Patch(facecolor="#94a3b8", label="Soirée et nuit 20h–07h (26,6 % des missions)"),
+    ]
+    ax.legend(handles=legend_handles, loc="upper right", frameon=True, facecolor="white")
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=300)
+    plt.close(fig)
+    return output_path
+
+
 def plot_backtesting_comparison(
     summary_df: pd.DataFrame,
     by_zone_df: pd.DataFrame,
     output_path: Path = FIG_BACKTEST,
 ) -> Path:
-    """Plot rolling-origin backtesting metrics (W05..W13) overall and per zone."""
+    """Plot backtesting metrics (W05..W13) overall and per zone."""
     _apply_style()
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     ordered = summary_df.sort_values("rank").reset_index(drop=True)
     models = ordered["model"].tolist()
     short_labels = {
-        "Moving_Average_4W": "Moyenne mobile 4S\n(Sélectionnée)",
-        "Seasonal_Naive": "Naïf saisonnier\n(S-1)",
-        "Holt_Winters_Weekly": "Holt-Winters\nadditif (7j)",
+        "Moving_Average_4W": "Moyenne mobile\n4 semaines",
+        "Seasonal_Naive": "Dernière semaine",
+        "Holt_Winters_Weekly": "Holt-Winters",
     }
 
     fig, (ax1, ax2) = plt.subplots(
@@ -204,12 +258,11 @@ def plot_backtesting_comparison(
 
     ax1.set_xticks(x)
     ax1.set_xticklabels([short_labels[m] for m in models])
-    ax1.set_ylabel("Erreur hors-échantillon (plus bas = meilleur)")
-    ax1.set_title("A. Performance globale sur W05–W13 (45 zone-semaines)")
+    ax1.set_ylabel("Erreur moyenne par semaine (plus bas = meilleur)")
+    ax1.set_title("A. Erreur globale sur W05–W13 (45 évaluations)")
     ax1.set_ylim(0, max(wape_vals.max(), mae_vals.max()) * 1.22)
     ax1.legend(loc="upper left", frameon=True, facecolor="white")
 
-    # Panel B: Per-zone Weekly MAE for each method
     z_idx = np.arange(len(ZONES))
     bar_w = 0.25
     model_order_panel = [
@@ -253,7 +306,7 @@ def plot_backtesting_comparison(
     ax2.legend(loc="upper right", frameon=True, facecolor="white", fontsize=8.8)
 
     fig.suptitle(
-        "Validation par backtesting glissant (fenêtre croissante W05 à W13 — zéro fuite temporelle)",
+        "Backtesting des 3 méthodes sur les semaines W05 à W13",
         fontsize=13,
         fontweight="bold",
         y=0.99,
@@ -280,7 +333,6 @@ def plot_forecast_next_week_by_zone(
     week_nums_hist = np.arange(1, 14)
     all_week_labels = [f"W{w:02d}" for w in range(1, 14)] + ["W14\n(Prévision)"]
 
-    # Shaded forecast region around W14
     ax1.axvspan(13.4, 14.6, color="#eef6fb", alpha=0.9, zorder=0)
     ax1.axvline(13.5, color="#94a3b8", linestyle=":", linewidth=1.2)
 
@@ -363,7 +415,7 @@ def plot_forecast_next_week_by_zone(
         height=0.56,
         color=colors_rev,
         alpha=0.90,
-        label="Prévision W14 (MM-4S)",
+        label="Prévision W14 (Moyenne mobile 4 semaines)",
     )
     ax2.scatter(
         hist_means,
@@ -377,9 +429,11 @@ def plot_forecast_next_week_by_zone(
     )
 
     for idx, b in enumerate(bars):
-        w_val = b.get_width()
+        w_val = float(b.get_width())
+        # Place label safely to the right of BOTH the bar end and the historical mean tick
+        label_x = max(w_val, float(hist_means[idx])) + 4.2
         ax2.text(
-            w_val + 2.5,
+            label_x,
             b.get_y() + b.get_height() / 2,
             f"{round_vals[idx]} missions ({shares[idx]:.1f}%)",
             va="center",
@@ -390,19 +444,18 @@ def plot_forecast_next_week_by_zone(
         )
 
     total_round = int(forecast_w14_df["predicted_missions_rounded"].sum())
-    total_exact = float(forecast_w14_df["predicted_missions_exact"].sum())
 
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(list(ordered_f.index), fontweight="bold")
-    ax2.set_xlim(0, float(exact_vals.max()) * 1.40)
+    ax2.set_xlim(0, float(max(exact_vals.max(), hist_means.max())) * 1.44)
     ax2.set_xlabel("Missions prévues sur W14 (30 nov. – 06 déc. 2026)")
     ax2.set_title(
         f"B. Prévision W14 et part de demande (Total : {total_round} missions)"
     )
-    ax2.legend(loc="lower right", frameon=True, facecolor="white", fontsize=8.8)
+    ax2.legend(loc="lower right", frameon=True, facecolor="white", fontsize=8.4)
 
     fig.suptitle(
-        "Test PFE AmbuLink (ING-03) — Prévision du nombre de missions de la semaine suivante (W14) par zone",
+        "Test PFE AmbuLink (ING-03) — Prévision des missions de la semaine suivante (W14) par zone",
         fontsize=13,
         fontweight="bold",
         y=0.99,

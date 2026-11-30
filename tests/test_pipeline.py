@@ -23,6 +23,7 @@ from src.config import (
     FIG_BACKTEST,
     FIG_EDA_WEEKDAY,
     FIG_FORECAST_W14,
+    FIG_HOURLY,
     FORECAST_W14_CSV,
     NUM_DAYS,
     NUM_WEEKS,
@@ -35,6 +36,7 @@ from src.data_generator import generate_synthetic_missions
 from src.eda import (
     build_complete_daily_grid,
     build_weekly_missions_by_zone,
+    compute_hourly_counts,
     compute_zone_summary,
 )
 from src.forecasting import (
@@ -151,7 +153,10 @@ class TestAmbuLinkPipeline(unittest.TestCase):
         best = select_best_model(summary_df)
         f14 = generate_week14_forecast(self.grid, best)
         self.assertEqual(len(f14), len(ZONES))
-        self.assertTrue((f14["predicted_missions_exact"] >= 0).all())
+        self.assertEqual(
+            f14["predicted_missions_rounded"].tolist(), [149, 99, 84, 56, 9]
+        )
+        self.assertEqual(int(f14["predicted_missions_rounded"].sum()), 397)
         self.assertAlmostEqual(float(f14["demand_share_pct"].sum()), 100.0, places=2)
 
     def test_07_generated_artifacts_on_disk(self) -> None:
@@ -182,6 +187,17 @@ class TestAmbuLinkPipeline(unittest.TestCase):
         )
         self.assertIn(CANDIDATE_1, readme_text)
         self.assertIn(CANDIDATE_2, readme_text)
+
+    def test_08_hourly_histogram_exists_and_matches_csv(self) -> None:
+        """Hour histogram file exists as valid PNG and hourly counts sum to CSV rows."""
+        hourly_df = compute_hourly_counts(self.df)
+        self.assertEqual(len(hourly_df), 24)
+        self.assertEqual(int(hourly_df["missions"].sum()), len(self.df))
+
+        self.assertTrue(FIG_HOURLY.exists(), f"Missing hour histogram: {FIG_HOURLY}")
+        self.assertGreater(FIG_HOURLY.stat().st_size, 15_000)
+        with FIG_HOURLY.open("rb") as fh:
+            self.assertEqual(fh.read(8), b"\x89PNG\r\n\x1a\n")
 
 
 if __name__ == "__main__":

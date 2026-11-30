@@ -49,6 +49,7 @@ BACKTEST_PREDICTIONS_CSV = TABLES_DIR / "backtest_weekly_predictions.csv"
 FORECAST_W14_CSV = TABLES_DIR / "forecast_week14_by_zone.csv"
 
 FIG_EDA_WEEKDAY = FIGURES_DIR / "eda_weekday_profile.png"
+FIG_HOURLY = FIGURES_DIR / "missions_by_hour.png"
 FIG_BACKTEST = FIGURES_DIR / "backtesting_comparison.png"
 FIG_FORECAST_W14 = FIGURES_DIR / "forecast_next_week_by_zone.png"
 

@@ -138,3 +138,20 @@ def compute_weekday_profile(daily_grid: pd.DataFrame) -> pd.DataFrame:
     )
     profile["mean_missions"] = profile["mean_missions"].round(2)
     return profile
+
+
+def compute_hourly_counts(missions_df: pd.DataFrame) -> pd.DataFrame:
+    """Compute mission counts by hour of day (0..23) directly from raw CSV."""
+    validate_raw_missions(missions_df)
+    hours = missions_df["heure"].str.slice(0, 2).astype(int)
+    counts = hours.value_counts().reindex(range(24), fill_value=0)
+    total = int(counts.sum())
+    df_hour = pd.DataFrame(
+        {
+            "hour": list(range(24)),
+            "hour_label": [f"{h:02d}h" for h in range(24)],
+            "missions": counts.to_numpy(dtype=int),
+        }
+    )
+    df_hour["share_pct"] = (100.0 * df_hour["missions"] / max(1, total)).round(2)
+    return df_hour

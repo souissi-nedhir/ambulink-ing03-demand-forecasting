@@ -1,4 +1,4 @@
 model,model_label_fr,n_zone_weeks,weekly_mae,weekly_wape_pct,weekly_rmse,rank
-Moving_Average_4W,Moyenne mobile 4 semaines (MM-4S),45,7.244,9.29,9.395,1
-Seasonal_Naive,Naïf saisonnier (S-1),45,8.244,10.58,10.563,2
-Holt_Winters_Weekly,Holt-Winters additif (saison = 7j),45,9.178,11.77,11.314,3
+Moving_Average_4W,Moyenne mobile 4 semaines,45,7.244,9.29,9.395,1
+Seasonal_Naive,Dernière semaine,45,8.244,10.58,10.563,2
+Holt_Winters_Weekly,Holt-Winters,45,9.178,11.77,11.314,3

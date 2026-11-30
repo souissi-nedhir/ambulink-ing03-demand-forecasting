@@ -17,6 +17,7 @@ from src.config import (
     FIG_BACKTEST,
     FIG_EDA_WEEKDAY,
     FIG_FORECAST_W14,
+    FIG_HOURLY,
     FORECAST_W14_CSV,
     PDF_REPORT_PATH,
     RAW_MISSIONS_CSV,
@@ -27,6 +28,7 @@ from src.data_generator import save_synthetic_missions
 from src.eda import (
     build_complete_daily_grid,
     build_weekly_missions_by_zone,
+    compute_hourly_counts,
     compute_weekday_profile,
     compute_zone_summary,
 )
@@ -35,6 +37,7 @@ from src.visualization import (
     plot_backtesting_comparison,
     plot_eda_weekday_profile,
     plot_forecast_next_week_by_zone,
+    plot_hourly_histogram,
 )
 
 
@@ -45,17 +48,18 @@ def run_all() -> dict[str, object]:
     # 1. Synthetic dataset generation
     missions_df = save_synthetic_missions(RAW_MISSIONS_CSV)
 
-    # 2. Complete 455-combination daily grid & EDA
+    # 2. Complete 455-combination daily table & EDA
     daily_grid = build_complete_daily_grid(missions_df)
     weekly_df = build_weekly_missions_by_zone(daily_grid)
     eda_summary_df = compute_zone_summary(daily_grid, weekly_df)
     weekday_profile_df = compute_weekday_profile(daily_grid)
+    hourly_df = compute_hourly_counts(missions_df)
 
     daily_grid.to_csv(DAILY_GRID_CSV, index=False, encoding="utf-8")
     weekly_df.to_csv(WEEKLY_BY_ZONE_CSV, index=False, encoding="utf-8")
     eda_summary_df.to_csv(EDA_SUMMARY_CSV, index=False, encoding="utf-8")
 
-    # 3. Rolling-origin backtesting across W05..W13 & W14 forecast
+    # 3. Backtesting across W05..W13 & W14 forecast
     bt_preds_df, bt_summary_df, bt_by_zone_df = run_rolling_origin_backtest(daily_grid)
     best_model = select_best_model(bt_summary_df)
     forecast_w14_df = generate_week14_forecast(daily_grid, best_model)
@@ -67,6 +71,7 @@ def run_all() -> dict[str, object]:
 
     # 4. Visualizations
     plot_eda_weekday_profile(weekday_profile_df, FIG_EDA_WEEKDAY)
+    plot_hourly_histogram(hourly_df, FIG_HOURLY)
     plot_backtesting_comparison(bt_summary_df, bt_by_zone_df, FIG_BACKTEST)
     plot_forecast_next_week_by_zone(weekly_df, forecast_w14_df, FIG_FORECAST_W14)
 
@@ -85,6 +90,7 @@ def run_all() -> dict[str, object]:
         "daily_grid": daily_grid,
         "weekly_df": weekly_df,
         "eda_summary_df": eda_summary_df,
+        "hourly_df": hourly_df,
         "bt_summary_df": bt_summary_df,
         "bt_by_zone_df": bt_by_zone_df,
         "best_model": best_model,
@@ -97,7 +103,7 @@ if __name__ == "__main__":
     print(f"=== Pipeline AmbuLink ING-03 ({CANDIDATES_LABEL}) ===")
     print(f"Raw CSV saved: {RAW_MISSIONS_CSV} ({len(results['missions_df'])} rows)")
     print(
-        f"Complete daily grid: {len(results['daily_grid'])} combinations "
+        f"Complete daily table: {len(results['daily_grid'])} combinations "
         f"({int((results['daily_grid']['missions'] == 0).sum())} zero-mission days)"
     )
     print("\nBacktest Summary (W05..W13):")
