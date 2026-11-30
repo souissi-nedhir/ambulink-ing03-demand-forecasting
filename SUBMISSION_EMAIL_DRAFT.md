@@ -14,7 +14,7 @@ Nous vous remercions pour l'opportunité de réaliser ce test pratique dans le c
 
 Vous trouverez l'ensemble de notre travail (jeu de données CSV fictif `date,heure,zone` sur 91 jours / 13 semaines complètes, code Python reproductible, protocole de backtesting glissant sans fuite temporelle sur `W05–W13`, graphiques, tests automatisés et rapport PDF complet) sur notre dépôt GitHub public :
 
-- **Lien GitHub public :** `<LIEN_GITHUB_PUBLIC>`
+- **Lien GitHub public :** https://github.com/souissi-nedhir/ambulink-ing03-demand-forecasting
 - **Rapport PDF autonome (également inclus dans le dépôt) :** `outputs/Test_PFE_ING03_Souissi_Mohamed_Nedhir_Mahdi_Hamrouni.pdf`
 
 ### Résumé de notre démarche et des résultats (`W14` : 30 nov. – 06 déc. 2026)
