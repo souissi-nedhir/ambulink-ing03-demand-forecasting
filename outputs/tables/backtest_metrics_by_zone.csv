@@ -1,0 +1,16 @@
+zone,model,model_label_fr,weekly_mae,weekly_wape_pct,weekly_rmse
+Zone_A,Seasonal_Naive,Naïf saisonnier (S-1),11.44,8.12,14.54
+Zone_A,Moving_Average_4W,Moyenne mobile 4 semaines (MM-4S),9.61,6.82,12.82
+Zone_A,Holt_Winters_Weekly,Holt-Winters additif (saison = 7j),8.94,6.34,11.55
+Zone_B,Seasonal_Naive,Naïf saisonnier (S-1),4.56,4.49,5.57
+Zone_B,Moving_Average_4W,Moyenne mobile 4 semaines (MM-4S),5.19,5.12,7.35
+Zone_B,Holt_Winters_Weekly,Holt-Winters additif (saison = 7j),7.75,7.64,9.81
+Zone_C,Seasonal_Naive,Naïf saisonnier (S-1),10.44,13.53,12.42
+Zone_C,Moving_Average_4W,Moyenne mobile 4 semaines (MM-4S),10.58,13.71,11.68
+Zone_C,Holt_Winters_Weekly,Holt-Winters additif (saison = 7j),13.06,16.91,14.11
+Zone_D,Seasonal_Naive,Naïf saisonnier (S-1),8.67,14.63,10.67
+Zone_D,Moving_Average_4W,Moyenne mobile 4 semaines (MM-4S),6.92,11.68,8.2
+Zone_D,Holt_Winters_Weekly,Holt-Winters additif (saison = 7j),9.83,16.59,12.68
+Zone_E,Seasonal_Naive,Naïf saisonnier (S-1),6.11,56.12,6.89
+Zone_E,Moving_Average_4W,Moyenne mobile 4 semaines (MM-4S),3.92,35.97,4.41
+Zone_E,Holt_Winters_Weekly,Holt-Winters additif (saison = 7j),6.31,57.96,7.09

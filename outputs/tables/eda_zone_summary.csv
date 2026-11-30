@@ -1,0 +1,6 @@
+zone,total_missions,share_pct,daily_mean,daily_std,zero_mission_days,weekly_mean,weekly_std,weekly_min,weekly_max,weekly_slope_per_week
+Zone_A,1811,36.26,19.9,6.02,0,139.31,12.17,123,159,1.82
+Zone_B,1261,25.25,13.86,4.41,0,97.0,12.3,61,106,1.55
+Zone_C,1002,20.06,11.01,4.1,0,77.08,9.73,61,94,0.67
+Zone_D,775,15.52,8.52,3.28,0,59.62,7.59,47,70,-0.35
+Zone_E,146,2.92,1.6,1.42,20,11.23,4.19,5,17,-0.13
